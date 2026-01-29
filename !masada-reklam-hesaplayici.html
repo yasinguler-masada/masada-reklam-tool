@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Masada - Reklam Bütçe Hesaplayıcı</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 16px;
+      background:#fafafa;
+    }
+
+    .card {
+      border: 1px solid #ddd;
+      border-radius: 14px;
+      padding: 20px;
+      background:white;
+      box-shadow:0 6px 18px rgba(0,0,0,.05);
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn {
+      margin-top: 18px;
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 16px;
+      cursor: pointer;
+      background: #111;
+      color: #fff;
+    }
+
+    .muted {
+      color: #666;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .result {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f5f5f5;
+    }
+
+    .warn {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #fff3cd;
+      border: 1px solid #ffe69c;
+    }
+
+    .ok {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #e9f7ef;
+      border: 1px solid #b7ebc6;
+    }
+
+    .mono {
+      font-family: monospace;
+    }
+  </style>
+</head>
+
+<body>
+<div class="card">
+
+  <h1>📊 Masada Reklam Bütçe Hesaplayıcı</h1>
+
+  <div class="row">
+    <div>
+      <label>Mekan sayısı</label>
+      <input id="venues" type="number" min="1" value="15" />
+    </div>
+
+    <div>
+      <label>Mekan başı masa / cihaz</label>
+      <input id="tables" type="number" min="1" value="50" />
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <label>Cihaz başı günlük gösterim</label>
+      <input id="impressionsPerDevice" type="number" min="0" max="2000" value="1000" />
+    </div>
+
+    <div>
+      <label>Gün sayısı</label>
+      <input id="days" type="number" min="1" value="7" />
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <label>Kapasite (sabit)</label>
+      <input type="number" value="2000" disabled />
+    </div>
+
+    <div>
+      <label>1.000 gösterim fiyatı (TL)</label>
+      <input type="number" value="600" disabled />
+    </div>
+  </div>
+
+  <button class="btn" onclick="calculate()">Bütçeyi Hesapla</button>
+
+  <div class="muted">
+    Formül:  
+    <span class="mono">
+      (Mekan × Masa) × Gün × (Cihaz başı gösterim / 1000) × 600
+    </span>
+  </div>
+
+  <div id="output" class="result" style="display:none;"></div>
+
+</div>
+
+<script>
+function formatTL(n) {
+  return new Intl.NumberFormat("tr-TR").format(n) + " TL";
+}
+
+function calculate() {
+
+  const venues = Number(document.getElementById("venues").value);
+  const tables = Number(document.getElementById("tables").value);
+  const impressions = Number(document.getElementById("impressionsPerDevice").value);
+  const days = Number(document.getElementById("days").value);
+
+  const CAPACITY = 2000;
+  const PRICE_PER_1000 = 600;
+
+  const totalDevices = venues * tables;
+
+  const totalImpressions = totalDevices * impressions * days;
+
+  const budget =
+    totalDevices *
+    days *
+    (impressions / 1000) *
+    PRICE_PER_1000;
+
+  let html = `
+    <div><b>Toplam cihaz:</b> ${totalDevices.toLocaleString("tr-TR")}</div>
+    <div><b>Toplam gösterim:</b> ${totalImpressions.toLocaleString("tr-TR")}</div>
+    <div style="margin-top:8px;"><b>Toplam reklam bütçesi:</b> 🔥 ${formatTL(budget)}</div>
+  `;
+
+  if (impressions > CAPACITY) {
+    html += `
+      <div class="warn">
+        ⚠️ Cihaz başı günlük kapasite 2.000 gösterimdir!
+      </div>
+    `;
+  } else {
+    html += `
+      <div class="ok">
+        ✅ Kapasite içinde.
+      </div>
+    `;
+  }
+
+  const out = document.getElementById("output");
+  out.innerHTML = html;
+  out.style.display = "block";
+}
+</script>
+
+</body>
+</html>
